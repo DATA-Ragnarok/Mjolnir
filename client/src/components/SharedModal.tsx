@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X, ChevronLeft } from 'lucide-react';
 import { ModalOptions } from '../store/modalContext';
 import { useScrollLock } from '../hooks/useScrollLock';
@@ -20,9 +21,10 @@ const SharedModal: React.FC<SharedModalProps> = ({
   onBack,
   canGoBack
 }) => {
+  const panelRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  useScrollLock(isOpen);
+  useScrollLock(isOpen, panelRef);
 
   useEffect(() => {
     if (isOpen && contentRef.current) {
@@ -53,23 +55,26 @@ const SharedModal: React.FC<SharedModalProps> = ({
     full: 'max-w-full'
   };
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-hidden overscroll-contain">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-hidden overscroll-none">
       {/* Backdrop */}
       <div 
-        className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity" 
+        className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity touch-none" 
         onClick={closeOnBackdropClick ? onClose : undefined}
       ></div>
 
       {/* Modal Panel */}
-      <div className={`relative z-10 bg-white rounded-2xl shadow-2xl overflow-hidden w-full ${maxWidthClasses[maxWidth]} transform transition-all flex flex-col max-h-[min(90vh,100%)]`}>
+      <div
+        ref={panelRef}
+        className={`relative z-10 bg-white rounded-2xl shadow-2xl overflow-hidden w-full ${maxWidthClasses[maxWidth]} transform transition-all flex flex-col max-h-[min(90vh,100%)]`}
+      >
         {/* Progress Ribbon */}
         {ribbonColor && (
           <div className={`h-1.5 w-full shrink-0 ${ribbonColor} transition-colors duration-500`}></div>
         )}
 
         {/* Header Actions - Now as a dedicated bar if navigation is present */}
-        <div className="flex justify-between items-center px-6 py-4 border-b border-gray-50 bg-white shrink-0 z-20">
+        <div className="flex justify-between items-center px-6 py-4 border-b border-gray-50 bg-white shrink-0 z-20 touch-none">
           <div>
             {canGoBack && (
               <button 
@@ -101,7 +106,8 @@ const SharedModal: React.FC<SharedModalProps> = ({
           {content}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

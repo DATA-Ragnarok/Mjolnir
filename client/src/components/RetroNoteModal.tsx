@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { RETRO_NOTE_CATEGORIES, RetroNoteCategory, Sprint } from '../types';
 import { useScrollLock } from '../hooks/useScrollLock';
 
@@ -80,13 +81,19 @@ function RetroNoteModal({
         }
     };
 
-    useScrollLock(isOpen);
+    const panelRef = useRef<HTMLDivElement>(null);
+
+    useScrollLock(isOpen, panelRef);
 
     if (!isOpen) return null;
 
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 overflow-hidden overscroll-contain">
-            <div className="w-full max-w-lg max-h-[min(90vh,100%)] overflow-y-auto overscroll-contain rounded-xl border border-gray-200 bg-white p-6 shadow-2xl">
+    return createPortal(
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-hidden overscroll-none">
+            <div className="absolute inset-0 bg-black/40 touch-none" />
+            <div
+                ref={panelRef}
+                className="relative z-10 w-full max-w-lg max-h-[min(90vh,100%)] overflow-y-auto overscroll-contain rounded-xl border border-gray-200 bg-white p-6 shadow-2xl"
+            >
                 <h3 className="text-lg font-semibold text-gray-900">Retro Note</h3>
 
                 <div className="mt-4 space-y-4">
@@ -194,7 +201,8 @@ function RetroNoteModal({
                     </div>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
 
