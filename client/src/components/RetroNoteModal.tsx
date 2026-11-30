@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { RETRO_NOTE_CATEGORIES, RetroNoteCategory, Sprint } from '../types';
+import { useScrollLock } from '../hooks/useScrollLock';
 
 type RetroNoteModalProps = {
     isOpen: boolean;
@@ -79,11 +80,13 @@ function RetroNoteModal({
         }
     };
 
+    useScrollLock(isOpen);
+
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="w-full max-w-lg rounded-xl border border-gray-200 bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 overflow-hidden overscroll-contain">
+            <div className="w-full max-w-lg max-h-[min(90vh,100%)] overflow-y-auto overscroll-contain rounded-xl border border-gray-200 bg-white p-6 shadow-2xl">
                 <h3 className="text-lg font-semibold text-gray-900">Retro Note</h3>
 
                 <div className="mt-4 space-y-4">
